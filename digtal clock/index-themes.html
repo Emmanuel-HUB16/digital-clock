@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Clock - Theme Selector</title>
+    
+    <!-- Default theme (Glassmorphism) -->
+    <link rel="stylesheet" href="styles-glassmorphism.css" id="theme-stylesheet">
+    
+    <style>
+        /* Theme Switcher Styles */
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+        
+        .theme-btn {
+            padding: 12px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateX(-5px);
+        }
+        
+        .theme-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: white;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Mobile optimization */
+        @media (max-width: 768px) {
+            .theme-switcher {
+                top: 10px;
+                right: 10px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-width: calc(100vw - 20px);
+            }
+            
+            .theme-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+                flex: 1;
+                min-width: 100px;
+            }
+            
+            .theme-btn:hover {
+                transform: translateY(-3px);
+            }
+        }
+        
+        /* Info panel */
+        .info-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 300px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        
+        .info-panel h3 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .info-panel p {
+            margin: 0;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .info-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Switcher Buttons -->
+    <div class="theme-switcher">
+        <button class="theme-btn active" data-theme="glassmorphism">
+            Glassmorphism
+        </button>
+        <button class="theme-btn" data-theme="neumorphism">
+            Neumorphism
+        </button>
+        <button class="theme-btn" data-theme="cyberpunk">
+            Cyberpunk
+        </button>
+    </div>
+    
+    <!-- Info Panel -->
+    <div class="info-panel">
+        <h3 id="theme-name">Glassmorphism</h3>
+        <p id="theme-description">Perfect for modern websites, mobile apps, and iOS-style interfaces. Features soft gradients and frosted glass effects.</p>
+    </div>
+    
+    <!-- Digital Clock -->
+    <div class="clock-container">
+        <div class="clock-face">
+            <div class="time-display">
+                <div class="time">
+                    <span class="hour" id="hour">00</span>
+                    <span class="separator">:</span>
+                    <span class="minute" id="minute">00</span>
+                    <span class="separator">:</span>
+                    <span class="second" id="second">00</span>
+                </div>
+            </div>
+            <div class="date-display">
+                <span id="date">Monday, January 1, 2026</span>
+            </div>
+            
+            <!-- Moon Phase -->
+            <div class="moon-phase-display">
+                <span id="moon-phase">🌕 Full Moon</span>
+            </div>
+            
+            <!-- Calendar Events -->
+            <div class="events-section">
+                <h3 class="events-header">Upcoming Events</h3>
+                <div class="events-list" id="events-container">
+                    <!-- Events will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="calendar-events.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Theme Switcher Logic
+        const themeDescriptions = {
+            glassmorphism: 'Perfect for modern websites, mobile apps, and iOS-style interfaces. Features soft gradients and frosted glass effects.',
+            neumorphism: 'Ideal for mobile apps, lock screens, and minimalist interfaces. Soft shadows create depth and tactile feel.',
+            cyberpunk: 'Perfect for gaming websites, futuristic apps, and edgy interfaces. Neon glows and vibrant colors with glitch effects.'
+        };
+        
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        const themeStylesheet = document.getElementById('theme-stylesheet');
+        const themeName = document.getElementById('theme-name');
+        const themeDescription = document.getElementById('theme-description');
+        
+        // Load saved theme from localStorage
+        const savedTheme = localStorage.getItem('clockTheme') || 'glassmorphism';
+        switchTheme(savedTheme);
+        
+        themeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const theme = button.getAttribute('data-theme');
+                switchTheme(theme);
+                localStorage.setItem('clockTheme', theme);
+            });
+        });
+        
+        function switchTheme(theme) {
+            // Update stylesheet
+            themeStylesheet.href = `styles-${theme}.css`;
+            
+            // Update active button
+            themeButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-theme') === theme);
+            });
+            
+            // Update info panel
+            themeName.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+            themeDescription.textContent = themeDescriptions[theme];
+            
+            // Add transition effect
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                document.body.style.transition = 'opacity 0.3s ease';
+                document.body.style.opacity = '1';
+            }, 50);
+        }
+    </script>
+</body>
+</html>

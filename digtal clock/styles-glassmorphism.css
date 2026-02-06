@@ -1,0 +1,465 @@
+/* ===== GLASSMORPHISM THEME ===== */
+/* Perfect for: Modern websites, mobile apps, iOS-style interfaces */
+
+/* ===== CSS Custom Properties ===== */
+:root {
+  /* Colors - Soft, ethereal palette */
+  --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --bg-overlay: rgba(255, 255, 255, 0.05);
+  
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: rgba(31, 38, 135, 0.37);
+  
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --accent-primary: #ffffff;
+  --accent-glow: rgba(255, 255, 255, 0.5);
+  
+  /* Typography */
+  --font-family-primary: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  --font-family-mono: 'SF Mono', 'Menlo', 'Monaco', monospace;
+  
+  --font-size-time: clamp(4rem, 12vw, 8rem);
+  --font-size-date: clamp(1rem, 2.5vw, 1.5rem);
+  --font-size-separator: clamp(3.5rem, 10vw, 7rem);
+  
+  --font-weight-bold: 700;
+  --font-weight-normal: 400;
+  --font-weight-light: 300;
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+  
+  /* Effects */
+  --blur-sm: 10px;
+  --blur-md: 20px;
+  --blur-lg: 40px;
+  
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  --shadow-text: 0 2px 10px rgba(0, 0, 0, 0.3);
+  
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 30px;
+}
+
+/* ===== Base Styles ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-primary);
+  background: var(--bg-primary);
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Animated floating orbs background */
+body::before,
+body::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.6;
+  animation: float 20s ease-in-out infinite;
+}
+
+body::before {
+  width: 400px;
+  height: 400px;
+  background: rgba(255, 255, 255, 0.1);
+  top: -100px;
+  left: -100px;
+  animation-delay: 0s;
+}
+
+body::after {
+  width: 350px;
+  height: 350px;
+  background: rgba(255, 255, 255, 0.08);
+  bottom: -100px;
+  right: -100px;
+  animation-delay: 10s;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(100px, -100px) scale(1.1);
+  }
+  66% {
+    transform: translate(-50px, 100px) scale(0.9);
+  }
+}
+
+/* ===== Clock Container ===== */
+.clock-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 900px;
+  padding: var(--spacing-lg);
+}
+
+.clock-face {
+  /* Glassmorphism effect */
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-md)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(180%);
+  
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl) var(--spacing-lg);
+  box-shadow: var(--shadow-glass);
+  text-align: center;
+  position: relative;
+  
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle shine effect */
+.clock-face::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 100%
+  );
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  pointer-events: none;
+}
+
+/* ===== Time Display ===== */
+.time-display {
+  margin-bottom: var(--spacing-lg);
+  position: relative;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-time);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-shadow: var(--shadow-text);
+}
+
+.hour,
+.minute,
+.second {
+  display: inline-block;
+  min-width: 1.8ch;
+  text-align: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+/* Glass pill background for digits */
+.hour::before,
+.minute::before,
+.second::before {
+  content: '';
+  position: absolute;
+  inset: -10px -5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hour:hover::before,
+.minute:hover::before,
+.second:hover::before {
+  opacity: 1;
+}
+
+.separator {
+  color: var(--accent-primary);
+  opacity: 0.6;
+  font-size: var(--font-size-separator);
+  line-height: 1;
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 49%, 100% {
+    opacity: 0.8;
+  }
+  50%, 99% {
+    opacity: 0.2;
+  }
+}
+
+/* ===== Date Display ===== */
+.date-display {
+  font-size: var(--font-size-date);
+  font-weight: var(--font-weight-light);
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+/* ===== Hover Effects ===== */
+.clock-face:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-5px);
+  box-shadow: 
+    0 12px 40px 0 rgba(31, 38, 135, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+.hour:hover,
+.minute:hover {
+  transform: scale(1.1);
+}
+
+.second {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 768px) {
+  .clock-container {
+    padding: var(--spacing-md);
+  }
+  
+  .clock-face {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+  
+  .time {
+    gap: var(--spacing-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .clock-face {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+  }
+  
+  .date-display {
+    font-size: 0.875rem;
+  }
+}
+
+/* Lock-screen optimization */
+@media (orientation: portrait) and (max-width: 480px) {
+  body {
+    padding: var(--spacing-md);
+  }
+  
+  .clock-container {
+    max-width: 100%;
+  }
+}
+
+/* ===== Moon Phase Display ===== */
+.moon-phase-display {
+  font-size: var(--font-size-date);
+  font-weight: var(--font-weight-light);
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+  padding: var(--spacing-sm) 0;
+  margin-top: var(--spacing-sm);
+  opacity: 0.8;
+}
+
+/* ===== Events Section ===== */
+.events-section {
+  margin-top: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.events-header {
+  font-size: 1rem;
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-md);
+  text-align: left;
+  opacity: 0.9;
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: var(--spacing-xs);
+}
+
+/* Custom scrollbar for glass theme */
+.events-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.events-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.events-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.events-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.event-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateX(5px);
+}
+
+.event-item.today {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.event-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.event-details {
+  flex: 1;
+  text-align: left;
+}
+
+.event-name {
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-normal);
+  color: var(--text-primary);
+  margin-bottom: 0.15rem;
+}
+
+.event-time {
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-light);
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.no-events {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  padding: var(--spacing-lg);
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* Event category color accents */
+.event-item.religious {
+  border-left: 3px solid rgba(147, 112, 219, 0.6);
+}
+
+.event-item.sports {
+  border-left: 3px solid rgba(76, 175, 80, 0.6);
+}
+
+.event-item.entertainment {
+  border-left: 3px solid rgba(255, 152, 0, 0.6);
+}
+
+.event-item.tech {
+  border-left: 3px solid rgba(33, 150, 243, 0.6);
+}
+
+.event-item.business {
+  border-left: 3px solid rgba(244, 67, 54, 0.6);
+}
+
+/* ===== Accessibility ===== */
+@media (prefers-reduced-motion: reduce) {
+  .separator,
+  .second,
+  body::before,
+  body::after {
+    animation: none;
+  }
+  
+  .clock-face:hover {
+    transform: none;
+  }
+  
+  .hour:hover,
+  .minute:hover {
+    transform: none;
+  }
+  
+  .event-item:hover {
+    transform: none;
+  }
+}
+
+/* Dark mode enhancement */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.15);
+  }
+}
